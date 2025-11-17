@@ -1,48 +1,44 @@
 """
-Database Schemas
+Database Schemas for ELOYA
 
-Define your MongoDB collection schemas here using Pydantic models.
-These schemas are used for data validation in your application.
-
-Each Pydantic model represents a collection in your database.
-Model name is converted to lowercase for the collection name:
-- User -> "user" collection
-- Product -> "product" collection
-- BlogPost -> "blogs" collection
+Each Pydantic model represents a MongoDB collection. The collection name is the
+lowercased class name. Example: Provider -> "provider"
 """
+from typing import List, Optional
+from pydantic import BaseModel, Field, EmailStr
 
-from pydantic import BaseModel, Field
-from typing import Optional
+# ========== Public Collections ==========
 
-# Example schemas (replace with your own):
+class Provider(BaseModel):
+    name: str = Field(..., description="Business name")
+    category: str = Field(..., description="Service category (planner, photographer, dj, venue, caterer)")
+    description: Optional[str] = Field(None, description="Short bio/description")
+    city: Optional[str] = Field(None, description="City or area served")
+    region: Optional[str] = Field("Île-de-France", description="Region served")
+    min_budget: Optional[int] = Field(None, ge=0, description="Minimum budget in EUR")
+    max_budget: Optional[int] = Field(None, ge=0, description="Maximum budget in EUR")
+    photo_url: Optional[str] = Field(None, description="Primary photo URL")
+    video_url: Optional[str] = Field(None, description="Showcase video URL")
+    rating: Optional[float] = Field(4.9, ge=0, le=5)
+    tags: Optional[List[str]] = Field(default_factory=list)
 
+class Testimonial(BaseModel):
+    couple_names: str = Field(..., description="Names displayed, e.g., Emma & Lucas")
+    message: str = Field(..., description="Short emotional feedback")
+    photo_url: Optional[str] = Field(None, description="Avatar photo")
+    city: Optional[str] = Field(None)
+
+class CoupleInquiry(BaseModel):
+    names: Optional[str] = None
+    email: Optional[EmailStr] = None
+    date: Optional[str] = Field(None, description="Wedding date (YYYY-MM-DD)")
+    city: Optional[str] = None
+    budget: Optional[int] = Field(None, ge=0)
+    categories: Optional[List[str]] = Field(default_factory=list)
+    style: Optional[str] = Field(None, description="Keywords like moderne, chic, bohème")
+
+# Simple auth model (demo)
 class User(BaseModel):
-    """
-    Users collection schema
-    Collection name: "user" (lowercase of class name)
-    """
-    name: str = Field(..., description="Full name")
-    email: str = Field(..., description="Email address")
-    address: str = Field(..., description="Address")
-    age: Optional[int] = Field(None, ge=0, le=120, description="Age in years")
-    is_active: bool = Field(True, description="Whether user is active")
-
-class Product(BaseModel):
-    """
-    Products collection schema
-    Collection name: "product" (lowercase of class name)
-    """
-    title: str = Field(..., description="Product title")
-    description: Optional[str] = Field(None, description="Product description")
-    price: float = Field(..., ge=0, description="Price in dollars")
-    category: str = Field(..., description="Product category")
-    in_stock: bool = Field(True, description="Whether product is in stock")
-
-# Add your own schemas here:
-# --------------------------------------------------
-
-# Note: The Flames database viewer will automatically:
-# 1. Read these schemas from GET /schema endpoint
-# 2. Use them for document validation when creating/editing
-# 3. Handle all database operations (CRUD) directly
-# 4. You don't need to create any database endpoints!
+    role: str = Field(..., description="couple | provider | admin")
+    email: EmailStr
+    password: str
